@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { Database } from "bun:sqlite";
 import { UsersModule } from "./users/users.module";
+import { use } from "hono/jsx";
 
 export class ApplicationModule {
   private readonly server: Hono; // CHANGED
@@ -14,7 +15,12 @@ export class ApplicationModule {
   }
 
   public init(): ApplicationModule {
-    this.users.init();
+    const { usersRouter, authRouter, validate } = this.users.init();
+
+    this.server.use("*", validate);
+
+    this.server.route('/users', usersRouter);
+    this.server.route('/auth', authRouter);
 
     return this;
   }
