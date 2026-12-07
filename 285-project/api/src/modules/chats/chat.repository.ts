@@ -1,5 +1,6 @@
 import { Database } from "bun:sqlite";
-import type { ChatType } from "./chats.types";
+import { ChatWithMembersRowSchema, type ChatType } from "./chats.types";
+import { chatWithMembersQuery } from "./chats.constants";
 
 export class ChatsRepository {
     constructor(private readonly database: Database) {}
@@ -32,7 +33,13 @@ export class ChatsRepository {
     }
 
     public findAll(userId: number): ChatType[] {
-        return this.database
+        const rows = this.database
+        .query<ChatWithMembersRowType, [number, number]>(
+            `${chatWithMembersQuery} WHERE chats.firstMemberId = ? OR chats.secondMemberId = ?`
+        )
+        .all(userId, userId);
+
+        return chatWithMembersQuery.array().parse(rows);
     }
 
     public findById(id: number): ChatType | null {}
